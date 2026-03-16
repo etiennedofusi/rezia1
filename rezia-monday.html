@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RezIA</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+/* ══════════════════════════════════
+   TOKENS MONDAY.COM — extraits live
+══════════════════════════════════ */
+:root{
+  /* Fonds */
+  --bg:       #f5f6f8;   /* lavande très pâle (Monday hero bg) */
+  --bg-card:  #ffffff;
+  --bg-hero:  #eaecf2;   /* extrait exact screenshot */
+  --bg-dark:  #1f1f2e;   /* Monday dark sections */
+
+  /* Brand Monday — multi-couleur */
+  --violet:   #3d5a80;   /* CTA signature Monday */
+  --violet2:  #4e6f96;
+  --violet3:  #8aaac0;   /* light */
+  --violet-bg:#edf2f7;
+  --violet-bd:rgba(61,90,128,.15);
+
+  --red:      #f63f3f;   /* logo dot 1 */
+  --yellow:   #f0c500;   /* logo dot 2 */
+  --green:    #00ca72;   /* logo dot 3 — succès */
+  --green-bg: #e6f9f0;
+  --green-bd: rgba(0,202,114,.25);
+
+  /* Texte */
+  --text:     #1f1f2e;   /* Monday title color */
+  --text2:    #4a4a6a;
+  --text3:    #6b7280;
+  --text4:    #9ca3af;
+
+  /* Neutres */
+  --border:   #e8eaf6;
+  --border2:  #d0d4f0;
+  --white:    #ffffff;
+
+  /* Radius Monday — très arrondis */
+  --r8:8px; --r12:12px; --r16:16px;
+  --r24:24px; --r32:32px; --r48:48px;
+
+  /* Ombres Monday — douces, colorées */
+  --s1: 0 2px 8px rgba(61,90,128,.04), 0 1px 3px rgba(0,0,0,.04);
+  --s2: 0 8px 32px rgba(61,90,128,.06);
+  --s3: 0 16px 56px rgba(61,90,128,.08);
+  --sv: 0 4px 20px rgba(61,90,128,.18); /* violet CTA shadow */
+  --sg: 0 4px 20px rgba(0,202,114,.25); /* green success shadow */
+}
+
+html,body{min-height:100%;font-family:'Figtree',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+.screen.in{animation:si .28s cubic-bezier(.22,.61,.36,1) both}
+.screen.out{animation:so .18s ease-in forwards;pointer-events:none}
+@keyframes si{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes so{from{opacity:1}to{opacity:0;transform:translateY(-6px)}}
+.ca{animation:cu .34s cubic-bezier(.22,.61,.36,1) both}
+@keyframes cu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ldot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+
+/* SHARED */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:12px 24px;border-radius:var(--r48);font-size:14px;font-weight:600;font-family:'Figtree',sans-serif;cursor:pointer;border:none;transition:all .2s;white-space:nowrap;line-height:1}
+/* Monday CTA violet pill */
+.bv{background:var(--violet);color:#fff;box-shadow:var(--sv)}
+.bv:hover{background:var(--violet2);transform:translateY(-1px);box-shadow:0 6px 28px rgba(61,90,128,.18)}
+/* Ghost */
+.bg{background:transparent;color:var(--violet);border:1.5px solid var(--violet-bd)!important}
+.bg:hover{background:var(--violet-bg);border-color:var(--violet)!important}
+/* Green success */
+.bgreen{background:var(--green);color:#fff;box-shadow:var(--sg)}
+.bgreen:hover{background:#00b864;transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:default;transform:none!important;box-shadow:none!important}
+/* Dot logo */
+.mdot{display:inline-flex;gap:2px;align-items:center}
+.d1{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.d2{width:8px;height:8px;border-radius:50%;background:var(--yellow)}
+.d3{width:8px;height:8px;border-radius:50%;background:var(--green)}
+/* Live indicator */
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:ldot 2s infinite;flex-shrink:0}
+/* FORM */
+label{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:5px}
+input,select{width:100%;padding:11px 14px;background:var(--bg);border:1.5px solid var(--border2);border-radius:var(--r12);font-size:14px;font-family:'Figtree',sans-serif;color:var(--text);outline:none;transition:all .18s;-webkit-appearance:none;appearance:none}
+input:focus,select:focus{border-color:var(--violet);background:var(--white);box-shadow:0 0 0 3px var(--violet-bg)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath fill='%239ca3af' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.fld{margin-bottom:14px}.fld:last-child{margin-bottom:0}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+
+/* ═══════════ LANDING ═══════════ */
+
+/* NAV — blanc, ombre très légère, logo Monday style */
+.lnav{background:rgba(255,255,255,.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(232,234,246,.8);padding:0 48px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(61,90,128,.04)}
+.logo{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;color:var(--text);letter-spacing:-.03em;text-decoration:none}
+/* Monday logo — dots multicolor + texte bold */
+.logo em{font-style:normal;font-weight:800;color:var(--text)}
+.lnav-links a{font-size:14px;font-weight:500;color:var(--text3);text-decoration:none;margin-left:28px;transition:color .15s}
+.lnav-links a:hover{color:var(--violet)}
+
+/* HERO — bg lavande pâle, titre thin géant centré */
+.hero{padding:88px 52px 96px;text-align:center;background:var(--bg-hero);border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+/* Orbes colorées Monday style */
+.hero::before{content:'';position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(61,90,128,.05),transparent 60%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;background:var(--white);border:1px solid var(--border2);border-radius:var(--r48);font-size:12px;font-weight:600;color:var(--text3);margin-bottom:24px;box-shadow:var(--s1)}
+.hero-badge strong{color:var(--violet)}
+/* Titre Monday style — weight 300-400, ÉNORME, pas de gras */
+h1.hero-h{font-size:clamp(44px,6vw,80px);font-weight:300;line-height:1.05;color:var(--text);letter-spacing:-.04em;margin-bottom:18px}
+h1.hero-h em{font-style:normal;font-weight:700;color:var(--violet)}
+.hero-sub{font-size:17px;font-weight:400;color:var(--text3);max-width:520px;margin:0 auto 36px;line-height:1.75}
+.hero-sub strong{color:var(--text2);font-weight:600}
+/* CTAs horizontaux centrés */
+.hero-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:32px}
+.cta-main{padding:15px 36px;border-radius:var(--r48);font-size:16px;font-weight:700;font-family:'Figtree',sans-serif;cursor:pointer;border:none;background:var(--violet);color:#fff;box-shadow:var(--sv);transition:all .2s}
+.cta-main:hover{background:var(--violet2);transform:translateY(-2px);box-shadow:0 8px 32px rgba(61,90,128,.18)}
+.cta-sec{padding:14px 28px;border-radius:var(--r48);font-size:15px;font-weight:600;font-family:'Figtree',sans-serif;cursor:pointer;border:1.5px solid var(--border2);background:transparent;color:var(--text2);transition:all .2s}
+.cta-sec:hover{border-color:var(--violet);color:var(--violet);background:var(--violet-bg)}
+/* Proof bar */
+.hero-proof{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.pavs{display:flex}
+.pav{width:28px;height:28px;border-radius:50%;border:2px solid var(--white);margin-left:-7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0;box-shadow:var(--s1)}
+.pav:first-child{margin-left:0}
+.ptxt{font-size:13px;color:var(--text3)}.ptxt strong{color:var(--text2);font-weight:600}
+.psep{width:4px;height:4px;border-radius:50%;background:var(--border2)}
+.stars{font-size:13px;color:var(--yellow)}
+.stars span{color:var(--text4);font-size:11px}
+
+/* CARDS MÉTIERS — Monday card style, radius 28px, hover lift */
+.metiers{padding:0 52px 64px;background:var(--bg-hero);display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1100px;margin:0 auto}
+.mc{background:var(--white);border-radius:var(--r32);padding:24px;box-shadow:var(--s1);transition:all .25s;cursor:default;position:relative;overflow:hidden}
+.mc:hover{box-shadow:var(--s2);transform:translateY(-4px)}
+.mc::before{content:'';position:absolute;bottom:-20px;right:-20px;width:72px;height:72px;border-radius:50%;opacity:.07}
+.mc1::before{background:var(--violet)}.mc2::before{background:var(--green)}.mc3::before{background:var(--red)}.mc4::before{background:var(--yellow)}
+.mc-ic{font-size:28px;margin-bottom:14px;display:block}
+.mc-color{width:32px;height:4px;border-radius:4px;margin-bottom:14px}
+.mc-name{font-size:15px;font-weight:700;color:var(--text);margin-bottom:3px}
+.mc-tag{font-size:12px;color:var(--text4)}
+.mc-stat{margin-top:12px;padding:4px 10px;border-radius:var(--r48);font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.mcs1{background:var(--violet-bg);color:var(--violet)}
+.mcs2{background:var(--green-bg);color:#00a85a}
+.mcs3{background:#fff0f0;color:var(--red)}
+.mcs4{background:#fffbe6;color:#b8970a}
+/* Notif flottante */
+.hero-notif-bar{background:var(--white);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:14px 52px;display:flex;align-items:center;gap:14px;font-size:13px;color:var(--text2);font-weight:500}
+.hero-notif-bar strong{color:var(--violet);font-weight:700}
+.notif-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:var(--green-bg);border-radius:var(--r48);font-size:12px;font-weight:600;color:#00a85a;border:1px solid var(--green-bd)}
+
+/* MARQUEE — fond violet monday */
+.mq{overflow:hidden;background:var(--violet);padding:12px 0}
+.mtrack{display:flex;width:max-content;animation:mq 30s linear infinite}
+.mi{font-size:12px;font-weight:600;color:rgba(255,255,255,.65);padding:0 24px;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase}
+.msep{color:rgba(255,255,255,.3)}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* STATS — fond blanc, chiffres violet/vert/rouge */
+.stats{background:var(--white);border-bottom:1px solid var(--border);display:grid;grid-template-columns:repeat(3,1fr)}
+.stat-item{padding:40px 36px;border-right:1px solid var(--border);transition:background .2s}
+.stat-item:last-child{border-right:none}
+.stat-item:hover{background:var(--bg)}
+.stat-num{font-family:'DM Mono',monospace;font-size:clamp(48px,5.5vw,76px);font-weight:500;line-height:1;margin-bottom:6px;letter-spacing:-.03em}
+.sn-v{color:var(--violet)}.sn-g{color:var(--green)}.sn-r{color:var(--red)}
+.stat-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px}
+.stat-desc{font-size:13px;font-weight:400;color:var(--text3);line-height:1.65;max-width:240px}
+.stat-src{font-family:'DM Mono',monospace;font-size:9px;color:var(--text4);margin-top:8px}
+
+/* HOW — fond bg lavande */
+.how{padding:72px 52px;background:var(--bg)}
+.sec-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;background:var(--violet-bg);border:1px solid var(--violet-bd);border-radius:var(--r48);font-size:12px;font-weight:600;color:var(--violet);margin-bottom:14px}
+.sec-h{font-size:clamp(28px,3.8vw,50px);font-weight:300;color:var(--text);letter-spacing:-.03em;margin-bottom:48px;line-height:1.1}
+.sec-h em{font-style:normal;font-weight:700;color:var(--violet)}
+.how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1000px;margin:0 auto}
+.how-card{background:var(--white);border-radius:var(--r24);padding:28px 22px;box-shadow:var(--s1);transition:all .22s;position:relative}
+.how-card:hover{box-shadow:var(--s2);transform:translateY(-3px)}
+/* Connecteur entre cartes */
+.how-card:not(:last-child)::after{content:'→';position:absolute;right:-11px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--border2);z-index:1}
+.how-num{width:32px;height:32px;border-radius:50%;background:var(--violet-bg);border:2px solid var(--violet-bd);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:12px;color:var(--violet);margin:0 0 12px}
+.how-icon{font-size:24px;margin-bottom:10px;display:block}
+.how-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px}
+.how-desc{font-size:12px;color:var(--text3);line-height:1.65}
+
+/* PRICING — fond blanc */
+.pricing{padding:72px 52px;background:var(--white);border-top:1px solid var(--border)}
+.ptog{display:inline-flex;background:var(--bg);border-radius:var(--r48);padding:3px;border:1px solid var(--border);margin-bottom:44px}
+.pto{padding:8px 22px;font-size:13px;font-weight:600;color:var(--text3);background:transparent;border:none;cursor:pointer;font-family:'Figtree',sans-serif;border-radius:var(--r48);transition:all .18s}
+.pto.on{background:var(--white);color:var(--violet);box-shadow:var(--s1)}
+.ptosave{margin-left:10px;padding:4px 10px;background:var(--green-bg);border:1px solid var(--green-bd);border-radius:var(--r48);font-size:11px;font-weight:600;color:#00a85a}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:980px;margin:0 auto 24px}
+.pc{border:2px solid var(--border);border-radius:var(--r32);overflow:hidden;transition:all .22s;background:var(--white);position:relative}
+.pc:hover{border-color:var(--violet-bd);box-shadow:var(--s2);transform:translateY(-4px)}
+.pc.feat{border-color:var(--violet);box-shadow:var(--sv)}
+.pc.feat:hover{box-shadow:0 8px 36px rgba(61,90,128,.14)}
+.pc-badge{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:var(--violet);color:#fff;font-size:11px;font-weight:700;padding:4px 16px;border-radius:0 0 12px 12px;letter-spacing:.04em}
+.pcimg{width:100%;height:110px;object-fit:cover;object-position:center 30%;display:block;filter:saturate(.85) brightness(.98)}
+.pcbody{padding:22px}
+.pcname{font-size:19px;font-weight:800;color:var(--text);margin-bottom:4px;letter-spacing:-.02em}
+.pcline{font-size:12px;color:var(--text3);line-height:1.55;margin-bottom:18px;min-height:32px}
+.pcpr{display:flex;align-items:baseline;gap:2px;margin-bottom:3px}
+.pcamt{font-family:'DM Mono',monospace;font-size:46px;font-weight:500;color:var(--violet);line-height:1}
+.pcper{font-size:13px;color:var(--text4)}
+.pcann{font-size:11px;color:var(--green);font-weight:600;height:15px;margin-bottom:14px}
+/* CTA pill violet */
+.pccta{display:block;width:100%;padding:12px;border-radius:var(--r48);font-size:14px;font-weight:700;font-family:'Figtree',sans-serif;cursor:pointer;border:none;text-align:center;transition:all .2s;margin-bottom:18px}
+.pco{background:var(--violet-bg);color:var(--violet);border:1.5px solid var(--violet-bd)!important}.pco:hover{background:var(--violet);color:#fff}
+.pcf{background:var(--violet);color:#fff;box-shadow:var(--sv)}.pcf:hover{background:var(--violet2);transform:translateY(-1px)}
+.pcfeats{border-top:1px solid var(--border);padding:14px 22px 22px}
+.pf{display:flex;align-items:flex-start;gap:7px;padding:5px 0;font-size:12px;color:var(--text3);border-bottom:1px solid var(--border)}
+.pf:last-child{border-bottom:none}
+.pfic{flex-shrink:0;margin-top:1px;font-size:10px;font-weight:700}
+.pfg{color:var(--green)}.pfv{color:var(--violet)}
+.pfnew{margin-left:auto;padding:1px 7px;background:var(--violet-bg);border:1px solid var(--violet-bd);border-radius:var(--r48);font-size:9px;font-weight:700;color:var(--violet);flex-shrink:0;align-self:center}
+.pfoot{text-align:center;font-size:12px;color:var(--text4)}
+
+/* TESTI — fond bg lavande, cards blanc */
+.testi{padding:64px 52px;background:var(--bg);border-top:1px solid var(--border)}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:980px;margin:0 auto}
+.tc{background:var(--white);border:1px solid var(--border);border-radius:var(--r24);padding:26px;box-shadow:var(--s1);transition:all .22s}
+.tc:hover{box-shadow:var(--s2);transform:translateY(-2px)}
+.tc-stripe{height:3px;border-radius:3px;width:28px;margin-bottom:14px}
+.tc-stars{font-size:12px;color:var(--yellow);margin-bottom:10px}
+.tctxt{font-size:14px;font-weight:400;color:var(--text2);line-height:1.75;margin-bottom:16px;font-style:italic}
+.tcauth{display:flex;align-items:center;gap:9px}
+.tcav{width:34px;height:34px;border-radius:50%;overflow:hidden;flex-shrink:0}
+.tcav img{width:100%;height:100%;object-fit:cover}
+.tcname{font-size:13px;font-weight:700;color:var(--text)}
+.tcrole{font-size:11px;color:var(--text4)}
+
+/* FOOTER — dark monday */
+.lft{background:var(--bg-dark);color:rgba(255,255,255,.35);padding:28px 52px;display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.lft-logo{font-size:17px;font-weight:800;color:rgba(255,255,255,.8)}
+
+/* ═══════════ ONBOARDING ═══════════ */
+.tnav{background:rgba(255,255,255,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 44px;height:60px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(61,90,128,.04)}
+.steps{display:flex;align-items:center}
+.stp{display:flex;align-items:center;gap:6px;padding:4px 12px;font-size:12px;font-weight:500;color:var(--text4)}
+.stp.done{color:var(--green)}.stp.active{color:var(--violet)}
+.snum{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
+.stp.done .snum{background:var(--green);border-color:var(--green);color:#fff}
+.stp.active .snum{background:var(--violet);border-color:var(--violet);color:#fff}
+.ssep{width:20px;height:1px;background:var(--border2)}
+.pbar{height:3px;background:var(--border);flex-shrink:0}
+.pfill{height:100%;background:var(--violet);border-radius:99px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.cont{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px;background:var(--bg)}
+/* Card Monday — blanc, radius 28, shadow violet */
+.crd{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r32);box-shadow:var(--s2);width:100%;max-width:540px;overflow:hidden}
+.chead{padding:32px 36px 24px;border-bottom:1px solid var(--border)}
+.cslbl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.cslbl::before{content:'';width:10px;height:2px;background:var(--violet);border-radius:2px}
+.ctitle{font-size:26px;font-weight:300;color:var(--text);letter-spacing:-.025em;line-height:1.2}
+.ctitle em{font-style:normal;font-weight:800;color:var(--violet)}
+.csub{font-size:13px;color:var(--text3);margin-top:5px;line-height:1.55}
+.cbody{padding:26px 36px}
+.cfoot{padding:18px 36px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg)}
+/* Plan cards in OB */
+.oplans{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.oplan{border:2px solid var(--border);border-radius:var(--r24);padding:16px 12px;cursor:pointer;transition:all .18s;text-align:center;position:relative;background:var(--bg)}
+.oplan:hover{border-color:var(--violet-bd);background:var(--violet-bg)}
+.oplan.sel{border-color:var(--violet);background:var(--violet-bg)}
+.opnm{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+.oppr{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--violet)}
+.oppr span{font-size:11px;font-weight:400;color:var(--text4)}
+.opds{font-size:10px;color:var(--text3);margin-top:4px;line-height:1.4}
+.opbg{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--violet);color:#fff;font-size:10px;font-weight:700;padding:2px 10px;border-radius:var(--r48);white-space:nowrap}
+.sbox{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r16);padding:16px;margin-bottom:14px}
+.shead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.slogo{font-size:10px;font-weight:800;color:#635bff;letter-spacing:-.02em}
+.ssec2{font-size:10px;color:var(--text4);display:flex;align-items:center;gap:3px}
+.sfr{display:grid;grid-template-columns:1fr 76px 58px;gap:9px;margin-top:9px}
+.pratlist{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.pratrow{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r16)}
+.prava{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.pravnm{flex:1;font-size:12px;font-weight:600;color:var(--text)}
+.pravd{font-size:10px;color:var(--text4)}
+.pravrm{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border2);background:var(--white);cursor:pointer;font-size:11px;color:var(--text3);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.pravrm:hover{background:#ffe4e6;color:var(--red);border-color:rgba(246,63,63,.3)}
+.badd{display:flex;align-items:center;gap:6px;padding:9px 14px;border:1.5px dashed var(--border2);border-radius:var(--r16);background:transparent;color:var(--text3);font-size:12px;font-weight:500;font-family:'Figtree',sans-serif;cursor:pointer;width:100%;transition:all .18s}
+.badd:hover{border-color:var(--violet);color:var(--violet);background:var(--violet-bg)}
+.prestlist{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.prestrow{display:grid;grid-template-columns:1fr 76px 66px 30px;gap:7px;align-items:center;padding:7px 11px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r12)}
+.prestnm{font-size:12px;font-weight:600;color:var(--text)}
+.ptag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:var(--r48);font-family:'DM Mono',monospace;text-align:center}
+.ptgv{background:var(--violet-bg);color:var(--violet)}.ptgg{background:var(--green-bg);color:#00a85a}
+.iz{border:2px dashed var(--border2);border-radius:var(--r16);padding:20px;text-align:center;cursor:pointer;transition:all .18s;margin-bottom:12px}
+.iz:hover{border-color:var(--violet);background:var(--violet-bg)}
+.divid{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--text4);font-size:11px;font-weight:500}
+.divid::before,.divid::after{content:'';flex:1;height:1px;background:var(--border)}
+.hgrid{display:flex;flex-direction:column;gap:6px}
+.hrow{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:center}
+.hday{font-size:12px;font-weight:600;color:var(--text2)}
+.hslots{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.hinput{padding:6px 10px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r8);font-size:11px;font-family:'DM Mono',monospace;color:var(--text);width:66px;text-align:center;outline:none}
+.hinput:focus{border-color:var(--violet)}
+.hsep{font-size:10px;color:var(--text4)}
+.tog{width:36px;height:20px;background:var(--border2);border-radius:var(--r48);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.tog.on{background:var(--green)}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.tog.on::after{left:18px}
+.cclist{display:flex;flex-direction:column;gap:10px}
+.ccrd{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1.5px solid var(--border);border-radius:var(--r20);transition:all .18s;cursor:pointer;background:var(--bg)}
+.ccrd:hover{border-color:var(--violet-bd);background:var(--violet-bg)}
+.ccrd.conn{border-color:var(--green-bd);background:var(--green-bg);cursor:default}
+.ccic{width:40px;height:40px;border-radius:var(--r12);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;background:var(--white);border:1px solid var(--border)}
+.ccinf{flex:1}
+.ccnm{font-size:13px;font-weight:700;color:var(--text)}
+.ccds{font-size:11px;color:var(--text3);margin-top:2px}
+.cca{padding:7px 16px;border-radius:var(--r48);font-size:12px;font-weight:600;font-family:'Figtree',sans-serif;cursor:pointer;border:1.5px solid;transition:all .18s}
+.cacon{background:var(--violet-bg);border-color:var(--violet-bd);color:var(--violet)}.cacon:hover{background:var(--violet);color:#fff}
+.cadone{background:var(--green-bg);border-color:var(--green-bd);color:#00a85a;cursor:default}
+.rcgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.rcitem{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r16);padding:12px 14px}
+.rclbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text4);margin-bottom:4px}
+.rcval{font-size:13px;font-weight:600;color:var(--text)}
+.rcval.v{color:var(--violet)}
+/* Activate box — violet gradient Monday */
+.actbox{background:linear-gradient(135deg,var(--violet) 0%,var(--violet2) 100%);border-radius:var(--r24);padding:24px;text-align:center;color:#fff;position:relative;overflow:hidden}
+.actbox::before{content:'';position:absolute;top:-20px;right:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.08)}
+.actico{font-size:32px;margin-bottom:9px}
+.acttitle{font-size:20px;font-weight:800;margin-bottom:6px;letter-spacing:-.02em}
+.actsub{font-size:13px;opacity:.85;line-height:1.55}
+.btn-act{background:#fff;color:var(--violet);width:100%;justify-content:center;font-size:15px;padding:14px;border-radius:var(--r48)!important;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.btn-act:hover{background:var(--violet-bg);transform:translateY(-1px)}
+
+/* ═══════════ DASHBOARD ═══════════ */
+#scDash.active{display:grid!important;grid-template-columns:220px 1fr;min-height:100vh}
+/* Sidebar — blanc + border, Monday style (pas dark) */
+.dsb{background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;box-shadow:2px 0 12px rgba(61,90,128,.04)}
+.dslw{padding:18px 20px 14px;border-bottom:1px solid var(--border)}
+.dspt{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--violet);margin-top:3px}
+.dsu{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.dsav{width:34px;height:34px;border-radius:var(--r12);background:var(--violet);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0}
+.dsun{font-size:13px;font-weight:700;color:var(--text)}
+.dsum{font-size:10px;color:var(--text4)}
+.dsnav{flex:1;padding:10px;overflow-y:auto}
+.dss{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text4);padding:10px 8px 5px}
+.dni{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:var(--r12);font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .18s;margin-bottom:2px}
+.dni:hover{background:var(--bg);color:var(--text)}
+.dni.on{background:var(--violet-bg);color:var(--violet);font-weight:600}
+.ni{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.dnb{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:var(--r48)}
+.dsft{padding:12px 14px;border-top:1px solid var(--border)}
+/* Léa — pill vert (success) */
+.dll{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--green-bg);border:1px solid var(--green-bd);border-radius:var(--r16)}
+.dlbl{font-size:12px;font-weight:700;color:#00a85a;flex:1}
+.dlbl2{font-size:10px;color:var(--green)}
+/* Main */
+.dsm{padding:28px 32px;overflow-y:auto;background:var(--bg)}
+.dtb{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px}
+.dgreet{font-size:26px;font-weight:300;color:var(--text);letter-spacing:-.03em}
+.dgreet em{font-style:normal;font-weight:800;color:var(--violet)}
+.ddate{font-size:13px;color:var(--text4);margin-top:2px;font-family:'DM Mono',monospace}
+.dtbr{display:flex;align-items:center;gap:9px}
+.dnotif{width:36px;height:36px;border:1.5px solid var(--border2);border-radius:var(--r12);background:var(--white);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;position:relative;transition:all .18s}
+.dnotif:hover{border-color:var(--violet-bd);box-shadow:var(--s1)}
+.dnb2{position:absolute;top:-4px;right:-4px;width:15px;height:15px;border-radius:50%;background:var(--red);color:#fff;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+/* KPI cards — Monday card style */
+.krow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r24);padding:20px;box-shadow:var(--s1);transition:all .22s}
+.kpi:hover{box-shadow:var(--s2);transform:translateY(-2px);border-color:var(--violet-bd)}
+.klbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text4);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.kval{font-family:'DM Mono',monospace;font-size:32px;font-weight:500;color:var(--text);line-height:1;margin-bottom:4px}
+.kdelta{font-size:11px;font-weight:600}
+.kup{color:var(--green)}.kdn{color:var(--red)}
+/* Grid */
+.dgrid{display:grid;grid-template-columns:1fr 310px;gap:14px;margin-bottom:16px}
+.dc{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r24);overflow:hidden;box-shadow:var(--s1)}
+.dch{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.dct{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px}
+.dca{font-size:12px;font-weight:600;color:var(--violet);cursor:pointer}.dca:hover{text-decoration:underline}
+.adaysw{display:flex;border-bottom:1px solid var(--border);overflow-x:auto}
+.aday{padding:10px 14px;font-size:11px;font-weight:600;color:var(--text4);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:all .18s}
+.aday.on{color:var(--violet);border-bottom-color:var(--violet)}
+.rdvlist{padding:8px;display:flex;flex-direction:column;gap:5px;max-height:272px;overflow-y:auto}
+.rdvlist::-webkit-scrollbar{width:3px}
+.rdvlist::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.rdvi{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r16);border:1px solid var(--border);background:var(--bg);transition:all .18s;cursor:pointer}
+.rdvi:hover{background:var(--white);border-color:var(--violet-bd)}
+.rdvt{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;color:var(--violet);width:40px;flex-shrink:0}
+.rdvsp{width:1px;height:24px;background:var(--border2);flex-shrink:0}
+.rdvin{flex:1;min-width:0}
+.rdvcl{font-size:12px;font-weight:700;color:var(--text)}
+.rdvpr{font-size:10px;color:var(--text4)}
+.rdvbg{padding:2px 8px;border-radius:var(--r48);font-size:10px;font-weight:600;flex-shrink:0}
+.stok{background:var(--green-bg);color:#00a85a}
+.stwt{background:#fff8e6;color:#b8970a}
+.stnw{background:var(--violet-bg);color:var(--violet)}
+.rdvca{font-size:13px;flex-shrink:0}
+.lfeed{padding:8px;display:flex;flex-direction:column;gap:5px;max-height:272px;overflow-y:auto}
+.lfi{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border-radius:var(--r16);border:1px solid var(--border);background:var(--bg);font-size:11px}
+.lfi.new{border-color:var(--green-bd);background:var(--green-bg)}
+.lfic{font-size:13px;flex-shrink:0;margin-top:1px}
+.lfact{font-weight:700;color:var(--text);margin-bottom:1px}
+.lfd{color:var(--text3);font-weight:400;line-height:1.45}
+.lft2{font-size:10px;color:var(--text4);flex-shrink:0;margin-top:1px;font-family:'DM Mono',monospace}
+.srow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sc{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r24);padding:20px;box-shadow:var(--s1)}
+.sct{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text4);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.bw{display:flex;align-items:flex-end;gap:4px;height:56px}
+.bww{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bwb{width:100%;border-radius:6px 6px 0 0;min-height:3px;transition:height .8s cubic-bezier(.34,1.1,.64,1)}
+.bwl{font-size:8px;color:var(--text4);font-family:'DM Mono',monospace}
+.pier{display:flex;align-items:center;gap:14px}
+.pleg{display:flex;flex-direction:column;gap:5px}
+.pli{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3)}
+.pld{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.plp{margin-left:auto;font-weight:600;color:var(--text);font-family:'DM Mono',monospace;font-size:11px}
+.nsr{display:flex;flex-direction:column;gap:7px}
+.nsrow{display:flex;align-items:center;gap:8px}
+.nsl{font-size:11px;color:var(--text3);width:60px;flex-shrink:0}
+.nst{flex:1;height:6px;background:var(--border);border-radius:99px;overflow:hidden}
+.nsf{height:100%;border-radius:99px;transition:width 1.2s cubic-bezier(.34,1.1,.64,1)}
+.nsp{font-size:11px;font-weight:600;color:var(--text);font-family:'DM Mono',monospace;width:28px;text-align:right}
+.dsview{display:none}.dsview.show{display:block}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;padding:60px 24px 72px}
+  .metiers{grid-template-columns:1fr 1fr;padding:0 24px 48px}
+  .lnav-links{display:none}
+  .lnav{padding:0 24px}
+  #scDash.active{grid-template-columns:1fr!important}
+  .dsb{display:none}
+  .krow{grid-template-columns:1fr 1fr}
+  .dgrid,.srow{grid-template-columns:1fr}
+  .pgrid,.tgrid,.stats,.how-grid{grid-template-columns:1fr}
+  .fr2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<!-- ══════ LANDING ══════ -->
+<div class="screen active" id="scLanding">
+  <nav class="lnav">
+    <div class="logo">
+      <div class="mdot"><div class="d1"></div><div class="d2"></div><div class="d3"></div></div>
+      Rez<em>IA</em>
+    </div>
+    <div class="lnav-links">
+      <a href="#" onclick="return false">Fonctionnement</a>
+      <a href="#" onclick="return false">Pour qui</a>
+      <a href="#" onclick="return false">Tarifs</a>
+    </div>
+    <button onclick="goOb()" style="padding:10px 22px;background:var(--violet);color:#fff;border:none;border-radius:var(--r48);font-size:13px;font-weight:700;cursor:pointer;font-family:Figtree,sans-serif;transition:all .2s;box-shadow:var(--sv)" onmouseover="this.style.background='var(--violet2)';this.style.transform='translateY(-1px)'" onmouseout="this.style.background='var(--violet)';this.style.transform=''">Essai gratuit →</button>
+  </nav>
+
+  <!-- HERO — fond lavande pâle Monday exact -->
+  <div class="hero">
+    <div class="hero-badge"><span class="live-dot"></span>Pour tous les indépendants sur rendez-vous · <strong>+240 utilisateurs</strong></div>
+    <h1 class="hero-h">L'assistant qui prend<br>vos rendez-vous <em>à votre place.</em></h1>
+    <p class="hero-sub">Léa répond à vos DM Instagram, WhatsApp et SMS <strong>24h/24.</strong> Elle confirme, rappelle, élimine les no-shows. Vous travaillez.</p>
+    <div class="hero-ctas">
+      <button class="cta-main" onclick="goOb()">Démarrer gratuitement →</button>
+      <button class="cta-sec" onclick="document.getElementById('pa').scrollIntoView({behavior:'smooth'})">Voir les tarifs</button>
+    </div>
+    <div class="hero-proof">
+      <div class="pavs">
+        <div class="pav" style="background:var(--violet)">M</div>
+        <div class="pav" style="background:var(--red)">L</div>
+        <div class="pav" style="background:var(--green)">S</div>
+        <div class="pav" style="background:var(--yellow);color:var(--text)">I</div>
+      </div>
+      <span class="ptxt"><strong>240+ indépendants</strong> actifs</span>
+      <div class="psep"></div>
+      <span class="stars">★★★★★<span> 4.9/5</span></span>
+    </div>
+  </div>
+
+  <!-- MÉTIERS — cards Monday -->
+  <div class="metiers">
+    <div class="mc mc1">
+      <div class="mc-color" style="background:linear-gradient(90deg,var(--violet),var(--violet3))"></div>
+      <span class="mc-ic">✂</span>
+      <div class="mc-name">Coiffeur·se</div>
+      <div class="mc-tag">Salon & domicile</div>
+      <div class="mc-stat mcs1"><span class="live-dot" style="width:5px;height:5px"></span>111 177 salons</div>
+    </div>
+    <div class="mc mc2">
+      <div class="mc-color" style="background:linear-gradient(90deg,var(--green),#00e688)"></div>
+      <span class="mc-ic">🏋</span>
+      <div class="mc-name">Coach sportif</div>
+      <div class="mc-tag">Salle & domicile</div>
+      <div class="mc-stat mcs2"><span class="live-dot" style="width:5px;height:5px;background:var(--green)"></span>85 000+ coachs</div>
+    </div>
+    <div class="mc mc3">
+      <div class="mc-color" style="background:linear-gradient(90deg,var(--red),#ff8080)"></div>
+      <span class="mc-ic">💆</span>
+      <div class="mc-name">Esthéticienne</div>
+      <div class="mc-tag">Institut & domicile</div>
+      <div class="mc-stat mcs3"><span class="live-dot" style="width:5px;height:5px;background:var(--red)"></span>65 000 instituts</div>
+    </div>
+    <div class="mc mc4">
+      <div class="mc-color" style="background:linear-gradient(90deg,var(--yellow),#ffe066)"></div>
+      <span class="mc-ic">🦴</span>
+      <div class="mc-name">Ostéo · Kiné</div>
+      <div class="mc-tag">Praticien bien-être</div>
+      <div class="mc-stat mcs4"><span class="live-dot" style="width:5px;height:5px;background:var(--yellow)"></span>~30 000 ostéos</div>
+    </div>
+  </div>
+
+  <!-- Notif bar -->
+  <div class="hero-notif-bar">
+    <div class="notif-pill"><span class="live-dot" style="width:5px;height:5px"></span>Nouveau RDV confirmé</div>
+    <span>Léa vient de confirmer · <strong>Manon L. — Coupe femme Ven 17h15</strong> · il y a 2 min</span>
+    <span style="margin-left:auto;font-size:11px;color:var(--text4)">+23 RDV récupérés ce mois</span>
+  </div>
+
+  <!-- MARQUEE violet -->
+  <div class="mq"><div class="mtrack"><span class="mi">Coiffeurs & barbiers</span><span class="msep"> · </span><span class="mi">Coachs sportifs</span><span class="msep"> · </span><span class="mi">Esthéticiennes</span><span class="msep"> · </span><span class="mi">Ostéos & kinés</span><span class="msep"> · </span><span class="mi">Nail artists</span><span class="msep"> · </span><span class="mi">Tatoueurs</span><span class="msep"> · </span><span class="mi">Photographes</span><span class="msep"> · </span><span class="mi">Naturopathes</span><span class="msep"> · </span><span class="mi">Garagistes</span><span class="msep"> · </span><span class="mi">Coiffeurs & barbiers</span><span class="msep"> · </span><span class="mi">Coachs sportifs</span><span class="msep"> · </span><span class="mi">Esthéticiennes</span><span class="msep"> · </span><span class="mi">Ostéos & kinés</span><span class="msep"> · </span><span class="mi">Nail artists</span><span class="msep"> · </span><span class="mi">Tatoueurs</span><span class="msep"> · </span><span class="mi">Photographes</span><span class="msep"> · </span><span class="mi">Naturopathes</span><span class="msep"> · </span><span class="mi">Garagistes</span><span class="msep"> · </span></div></div>
+
+  <!-- STATS — chiffres animés, effet dynamique -->
+  <style>
+    .stat-cards{display:grid;grid-template-columns:repeat(3,1fr)}
+    .stat-card{padding:52px 44px;position:relative;overflow:hidden;cursor:default;transition:transform .3s cubic-bezier(.22,.61,.36,1)}
+    .stat-card:hover{transform:translateY(-6px);z-index:2}
+    .stat-card::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0);transition:background .25s}
+    .stat-card:hover::after{background:rgba(255,255,255,.06)}
+    .sc1{background:#1e3a5f}
+    .sc2{background:#e07020}
+    .sc3{background:#1a1a2e}
+    /* Orbe décoratif */
+    .stat-orb{position:absolute;border-radius:50%;pointer-events:none}
+    /* Chiffre — énorme, DM Mono */
+    .stat-big{font-family:'DM Mono',monospace;font-weight:500;line-height:1;color:#fff;letter-spacing:-.04em;margin-bottom:16px;transition:transform .3s cubic-bezier(.34,1.2,.64,1)}
+    .stat-card:hover .stat-big{transform:scale(1.04)}
+    .stat-big.counting{color:#fff}
+    /* Barre de progression animée */
+    .stat-bar-wrap{height:3px;background:rgba(255,255,255,.15);border-radius:3px;margin-bottom:20px;overflow:hidden}
+    .stat-bar{height:100%;border-radius:3px;width:0;transition:width 1.4s cubic-bezier(.22,.61,.36,1)}
+    /* Source badge */
+    .stat-badge{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:100px;margin-top:4px}
+    /* Animation compteur */
+    @keyframes statPulse{0%{opacity:.7;transform:scale(.97)}50%{opacity:1;transform:scale(1.02)}100%{opacity:1;transform:scale(1)}}
+    .stat-big.fired{animation:statPulse .6s cubic-bezier(.34,1.2,.64,1) both}
+    /* Séparateurs verticaux */
+    .sc2{border-left:1px solid rgba(255,255,255,.08);border-right:1px solid rgba(255,255,255,.08)}
+  </style>
+
+  <div class="stat-cards" id="statSection">
+
+    <!-- CARD 1 — 62% -->
+    <div class="stat-card sc1">
+      <div class="stat-orb" style="top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(255,255,255,.07),transparent 65%)"></div>
+      <div class="stat-orb" style="bottom:-40px;left:-30px;width:140px;height:140px;background:radial-gradient(circle,rgba(96,165,250,.12),transparent 65%)"></div>
+      <div class="stat-big" id="sn1" style="font-size:clamp(42px,4.5vw,68px)">0%</div>
+      <div class="stat-bar-wrap"><div class="stat-bar" id="sb1" style="background:linear-gradient(90deg,#60a5fa,#93c5fd)"></div></div>
+      <div style="font-size:17px;font-weight:700;color:#fff;margin-bottom:10px;letter-spacing:-.01em">des appels sans réponse</div>
+      <div style="font-size:13px;font-weight:400;color:rgba(255,255,255,.62);line-height:1.7;margin-bottom:18px">Vous êtes avec un client. Le téléphone sonne. Ils ne rappellent jamais.</div>
+      <div class="stat-badge">
+        <div style="width:5px;height:5px;border-radius:50%;background:#60a5fa;flex-shrink:0"></div>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.5);letter-spacing:.04em">411 Locals — 85 entreprises</span>
+      </div>
+    </div>
+
+    <!-- CARD 2 — ×21 — mise en avant maximale -->
+    <div class="stat-card sc2" style="padding:60px 44px">
+      <div class="stat-orb" style="top:-80px;right:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(255,255,255,.1),transparent 60%)"></div>
+      <div class="stat-orb" style="bottom:-60px;left:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(0,0,0,.12),transparent 60%)"></div>
+      <!-- Tag "Chiffre clé" -->
+      <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:100px;font-size:11px;font-weight:700;color:#fff;letter-spacing:.05em;text-transform:uppercase;margin-bottom:20px">
+        <span style="width:6px;height:6px;border-radius:50%;background:#fcd34d;display:inline-block"></span>Chiffre clé
+      </div>
+      <div class="stat-big" id="sn2" style="font-size:clamp(52px,6vw,88px)">×0</div>
+      <div class="stat-bar-wrap"><div class="stat-bar" id="sb2" style="background:linear-gradient(90deg,#fcd34d,#fbbf24)"></div></div>
+      <div style="font-size:19px;font-weight:800;color:#fff;margin-bottom:10px;letter-spacing:-.02em">conversion si réponse &lt; 5 min</div>
+      <div style="font-size:14px;font-weight:400;color:rgba(255,255,255,.75);line-height:1.7;margin-bottom:20px">Un DM Instagram sans réponse rapide = client parti chez le concurrent.</div>
+      <div class="stat-badge">
+        <div style="width:5px;height:5px;border-radius:50%;background:#fcd34d;flex-shrink:0"></div>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.55);letter-spacing:.04em">IceKulfi Research 2025</span>
+      </div>
+    </div>
+
+    <!-- CARD 3 — 1 600€ -->
+    <div class="stat-card sc3">
+      <div class="stat-orb" style="top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(167,139,250,.1),transparent 65%)"></div>
+      <div class="stat-orb" style="bottom:-60px;left:-20px;width:160px;height:160px;background:radial-gradient(circle,rgba(255,255,255,.04),transparent 65%)"></div>
+      <div class="stat-big" id="sn3" style="font-size:clamp(36px,4vw,58px)">0€</div>
+      <div class="stat-bar-wrap"><div class="stat-bar" id="sb3" style="background:linear-gradient(90deg,#a78bfa,#c4b5fd)"></div></div>
+      <div style="font-size:17px;font-weight:700;color:#fff;margin-bottom:10px;letter-spacing:-.01em">perdus par mois en moyenne</div>
+      <div style="font-size:13px;font-weight:400;color:rgba(255,255,255,.6);line-height:1.7;margin-bottom:18px">No-shows, DM ignorés, appels manqués — une fuite silencieuse et invisible.</div>
+      <div class="stat-badge">
+        <div style="width:5px;height:5px;border-radius:50%;background:#a78bfa;flex-shrink:0"></div>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.04em">Fiducial 2024 / Calcul RezIA</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+  (function(){
+    var fired = false;
+    function easeOut(t){return 1-Math.pow(1-t,3);}
+    function animCount(el, from, to, suffix, prefix, dur){
+      var start = null;
+      function step(ts){
+        if(!start) start = ts;
+        var p = Math.min((ts-start)/dur, 1);
+        var val = Math.round(from + (to-from)*easeOut(p));
+        el.textContent = (prefix||'') + val.toLocaleString('fr-FR') + (suffix||'');
+        if(p < 1) requestAnimationFrame(step);
+        else { el.textContent = (prefix||'') + to.toLocaleString('fr-FR') + (suffix||''); el.classList.add('fired'); }
+      }
+      requestAnimationFrame(step);
+    }
+    function runStats(){
+      if(fired) return; fired = true;
+      setTimeout(function(){ animCount(document.getElementById('sn1'), 0, 62, '%', '', 1400); document.getElementById('sb1').style.width='62%'; }, 0);
+      setTimeout(function(){ document.getElementById('sn2').textContent='×0'; animCount(document.getElementById('sn2'), 0, 21, '', '×', 1000); document.getElementById('sb2').style.width='100%'; }, 180);
+      setTimeout(function(){ animCount(document.getElementById('sn3'), 0, 1600, '€', '', 1600); document.getElementById('sb3').style.width='80%'; }, 360);
+    }
+    var obs = new IntersectionObserver(function(entries){ entries.forEach(function(e){ if(e.isIntersecting) runStats(); }); }, {threshold:.3});
+    var sec = document.getElementById('statSection');
+    if(sec) obs.observe(sec); else window.addEventListener('load', function(){ sec=document.getElementById('statSection'); if(sec) obs.observe(sec); });
+  })();
+  </script>
+
+  <!-- HOW -->
+  <div class="how">
+    <div class="sec-pill"><span class="live-dot" style="width:5px;height:5px"></span>Comment ça marche</div>
+    <h2 class="sec-h">Active en <em>48 heures.</em><br>Rien à installer.</h2>
+    <div class="how-grid">
+      <div class="how-card"><div class="how-num">01</div><div class="how-icon">📝</div><div class="how-title">Formulaire 10 min</div><div class="how-desc">Vos prestations, vos horaires, votre style. On configure Léa à votre image.</div></div>
+      <div class="how-card" style="border-color:var(--violet-bd);background:var(--violet-bg)"><div class="how-num">02</div><div class="how-icon">🔗</div><div class="how-title">Connexion canaux</div><div class="how-desc">Instagram, WhatsApp, Google Calendar — OAuth sécurisé.</div></div>
+      <div class="how-card"><div class="how-num">03</div><div class="how-icon">🤖</div><div class="how-title">Léa prend le relais</div><div class="how-desc">Elle répond, propose vos créneaux et confirme dans votre agenda.</div></div>
+      <div class="how-card"><div class="how-num">04</div><div class="how-icon">☕</div><div class="how-title">Vous travaillez</div><div class="how-desc">Rappels J−1, no-shows évités, agenda plein — en totale autonomie.</div></div>
+    </div>
+  </div>
+
+  <!-- PRICING -->
+  <div class="pricing" id="pa">
+    <div class="sec-pill">Tarifs</div>
+    <h2 class="sec-h">Simple. <em>Transparent.</em> Résiliable.</h2>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:44px">
+      <div class="ptog"><button class="pto on" id="ptm" onclick="setP('m')">Mensuel</button><button class="pto" id="pta" onclick="setP('a')">Annuel</button></div>
+      <div class="ptosave" id="pts" style="opacity:0">−20% économisé ✓</div>
+    </div>
+    <div class="pgrid">
+      <div class="pc"><img class="pcimg" src="https://images.unsplash.com/photo-1560066984-138dadb4c035?w=400&q=75&fit=crop" alt=""><div class="pcbody"><div class="pcname">Essentiel</div><div class="pcline">L'automatisation de base. Ne manquez plus jamais un RDV.</div><div class="pcpr"><span class="pcamt" id="lp1">49</span><span class="pcper"> €/mois</span></div><div class="pcann" id="la1">&nbsp;</div><button class="pccta pco" onclick="startFlow('Essentiel',49)">Commencer gratuitement →</button></div><div class="pcfeats"><div class="pf"><span class="pfic pfg">✓</span>Instagram DM automatisé</div><div class="pf"><span class="pfic pfg">✓</span>WhatsApp Business</div><div class="pf"><span class="pfic pfg">✓</span>Widget de réservation web</div><div class="pf"><span class="pfic pfg">✓</span>Rappels automatiques J−1</div><div class="pf"><span class="pfic pfg">✓</span>150 RDV/mois · 1 praticien</div></div></div>
+      <div class="pc feat"><div class="pc-badge">Le plus choisi</div><img class="pcimg" src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400&q=75&fit=crop" alt=""><div class="pcbody"><div class="pcname">Pro</div><div class="pcline">Site internet créé pour vous + présence digitale complète.</div><div class="pcpr"><span class="pcamt" id="lp2">79</span><span class="pcper"> €/mois</span></div><div class="pcann" id="la2">&nbsp;</div><button class="pccta pcf" onclick="startFlow('Pro',79)">Commencer gratuitement →</button></div><div class="pcfeats"><div class="pf"><span class="pfic pfv">✦</span>Création de votre site internet<span class="pfnew">Offert</span></div><div class="pf"><span class="pfic pfv">✦</span>Reprise de votre contenu Instagram</div><div class="pf"><span class="pfic pfv">✦</span>Direction artistique & charte</div><div class="pf"><span class="pfic pfg">✓</span>300 RDV/mois · 3 praticiens</div><div class="pf"><span class="pfic pfg">✓</span>Facebook + SMS</div></div></div>
+      <div class="pc"><img class="pcimg" src="https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=400&q=75&fit=crop" alt=""><div class="pcbody"><div class="pcname">Ultime</div><div class="pcline">Léa répond au téléphone + dashboard personnalisé.</div><div class="pcpr"><span class="pcamt" id="lp3">99</span><span class="pcper"> €/mois</span></div><div class="pcann" id="la3">&nbsp;</div><button class="pccta pco" onclick="startFlow('Ultime',99)">Commencer gratuitement →</button></div><div class="pcfeats"><div class="pf"><span class="pfic pfv">✦</span>IA vocale — Léa décroche<span class="pfnew">Exclu</span></div><div class="pf"><span class="pfic pfv">✦</span>Dashboard indicateurs sur-mesure</div><div class="pf"><span class="pfic pfv">✦</span>TikTok + tous les canaux</div><div class="pf"><span class="pfic pfg">✓</span>RDV & praticiens illimités</div></div></div>
+    </div>
+    <div class="pfoot" style="font-size:12px;color:var(--text4)">✓ 30 jours gratuits &nbsp;·&nbsp; ✓ Aucune carte bleue &nbsp;·&nbsp; ✓ Résiliable en 1 clic &nbsp;·&nbsp; ✓ Zéro commission</div>
+  </div>
+
+  <!-- TESTI -->
+  <div class="testi">
+    <div class="sec-pill">Ils témoignent</div>
+    <h2 class="sec-h">Ils ont récupéré leurs <em>RDV perdus.</em></h2>
+    <div class="tgrid">
+      <div class="tc"><div class="tc-stripe" style="background:var(--violet)"></div><div class="tc-stars">★★★★★</div><p class="tctxt">"Avant j'oubliais de répondre aux DM. Maintenant Léa gère tout. J'ai récupéré au moins 600€/mois sans rien faire."</p><div class="tcauth"><div class="tcav"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&q=80&fit=crop&crop=face" alt=""></div><div><div class="tcname">Sarah M.</div><div class="tcrole">Coiffeuse · Paris</div></div></div></div>
+      <div class="tc"><div class="tc-stripe" style="background:var(--green)"></div><div class="tc-stars">★★★★★</div><p class="tctxt">"Le site créé avec mes photos Instagram est incroyable. Mes clients adorent réserver directement dessus."</p><div class="tcauth"><div class="tcav"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&q=80&fit=crop&crop=face" alt=""></div><div><div class="tcname">Inès B.</div><div class="tcrole">Esthéticienne · Lyon</div></div></div></div>
+      <div class="tc"><div class="tc-stripe" style="background:var(--red)"></div><div class="tc-stars">★★★★★</div><p class="tctxt">"L'IA vocale m'a bluffé. Léa décroche, parle avec le client, prend le RDV. Le soir j'avais 3 nouveaux clients."</p><div class="tcauth"><div class="tcav"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&q=80&fit=crop&crop=face" alt=""></div><div><div class="tcname">Marc D.</div><div class="tcrole">Coach sportif · Bordeaux</div></div></div></div>
+    </div>
+  </div>
+
+  <div class="lft">
+    <div class="lft-logo"><span style="display:inline-flex;gap:2px;margin-right:6px"><span style="width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block"></span><span style="width:7px;height:7px;border-radius:50%;background:var(--yellow);display:inline-block"></span><span style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block"></span></span>RezIA</div>
+    <span>© 2025 RezIA · Votre agenda tourne. Même quand vous travaillez.</span>
+    <span>hello@rezia.fr</span>
+  </div>
+</div>
+<!-- ══════ ONBOARDING ══════ -->
+<div class="screen" id="s1">
+  <nav class="tnav"><div class="logo"><div class="mdot"><div class="d1"></div><div class="d2"></div><div class="d3"></div></div>Rez<em>IA</em></div>
+    <div class="steps"><div class="stp active"><div class="snum">1</div>Compte</div><div class="ssep"></div><div class="stp"><div class="snum">2</div>Plan</div><div class="ssep"></div><div class="stp"><div class="snum">3</div>Salon</div><div class="ssep"></div><div class="stp"><div class="snum">4</div>Connexions</div><div class="ssep"></div><div class="stp"><div class="snum">5</div>Activation</div></div>
+    <span style="font-size:12px;color:var(--text4);cursor:pointer;text-decoration:underline" onclick="goto(5)">Passer →</span>
+  </nav>
+  <div class="pbar"><div class="pfill" style="width:10%"></div></div>
+  <div class="cont"><div class="crd ca">
+    <div class="chead"><div class="cslbl">Étape 1 sur 5</div><div class="ctitle">Créez votre <em>compte</em></div><div class="csub">30 jours gratuits · sans carte bleue · résiliable en 1 clic</div></div>
+    <div class="cbody">
+      <div class="fr2"><div class="fld"><label>Prénom</label><input id="ip" value="Marie"></div><div class="fld"><label>Nom</label><input id="in2" value="Dupont"></div></div>
+      <div class="fld"><label>Email</label><input id="ie" type="email" value="marie@coupeestyle.fr"></div>
+      <div class="fld"><label>Mot de passe</label><input type="password" value="••••••••••"></div>
+      <div class="fld"><label>Téléphone</label><input type="tel" value="+33 6 12 34 56 78"></div>
+    </div>
+    <div class="cfoot"><div style="font-size:12px;color:var(--text4)">Déjà un compte ? <span style="color:var(--violet);cursor:pointer;font-weight:600" onclick="showScreen('scLanding')">Se connecter</span></div><button class="btn bv" onclick="goto(2)">Continuer →</button></div>
+  </div></div>
+</div>
+<div class="screen" id="s2">
+  <nav class="tnav"><div class="logo"><div class="mdot"><div class="d1"></div><div class="d2"></div><div class="d3"></div></div>Rez<em>IA</em></div><div class="steps"><div class="stp done"><div class="snum">✓</div>Compte</div><div class="ssep"></div><div class="stp active"><div class="snum">2</div>Plan</div><div class="ssep"></div><div class="stp"><div class="snum">3</div>Salon</div><div class="ssep"></div><div class="stp"><div class="snum">4</div>Connexions</div><div class="ssep"></div><div class="stp"><div class="snum">5</div>Activation</div></div><span style="font-size:12px;color:var(--text4);cursor:pointer;text-decoration:underline" onclick="goto(5)">Passer →</span></nav>
+  <div class="pbar"><div class="pfill" style="width:30%"></div></div>
+  <div class="cont"><div class="crd ca" style="max-width:580px">
+    <div class="chead"><div class="cslbl">Étape 2 sur 5</div><div class="ctitle">Confirmez votre <em>plan</em></div><div class="csub">30 jours offerts · aucune carte débitée maintenant</div></div>
+    <div class="cbody">
+      <div class="oplans"><div class="oplan" id="op1" onclick="selP(this,'Essentiel',29)"><div class="opnm">Essentiel</div><div class="oppr">49<span>€/mois</span></div><div class="opds">1 praticien · 150 RDV</div></div><div class="oplan sel" id="op2" onclick="selP(this,'Pro',49)"><div class="opbg">Populaire</div><div class="opnm">Pro</div><div class="oppr">79<span>€/mois</span></div><div class="opds">3 praticiens · multi-canal</div></div><div class="oplan" id="op3" onclick="selP(this,'Ultime',89)"><div class="opnm">Ultime</div><div class="oppr">99<span>€/mois</span></div><div class="opds">Illimité · IA vocale</div></div></div>
+      <div class="sbox"><div class="shead"><div class="slogo">stripe</div><div class="ssec2">🔒 Paiement sécurisé SSL</div></div><div class="fld"><label>Numéro de carte</label><input value="4242 4242 4242 4242" style="font-family:'DM Mono',monospace"></div><div class="sfr"><div class="fld" style="margin:0"><label>Titulaire</label><input value="Marie Dupont"></div><div class="fld" style="margin:0"><label>Expiration</label><input value="12/27" style="font-family:'DM Mono',monospace"></div><div class="fld" style="margin:0"><label>CVV</label><input value="•••" style="font-family:'DM Mono',monospace"></div></div></div>
+      <div style="font-size:11px;color:var(--text4);text-align:center;line-height:1.5">Votre carte ne sera débitée qu'après les 30 jours gratuits.</div>
+    </div>
+    <div class="cfoot"><button class="btn bg" onclick="goto(1)">← Retour</button><button class="btn bv" onclick="goto(3)">Démarrer l'essai →</button></div>
+  </div></div>
+</div>
+<div class="screen" id="s3">
+  <nav class="tnav"><div class="logo"><div class="mdot"><div class="d1"></div><div class="d2"></div><div class="d3"></div></div>Rez<em>IA</em></div><div class="steps"><div class="stp done"><div class="snum">✓</div>Compte</div><div class="ssep"></div><div class="stp done"><div class="snum">✓</div>Plan</div><div class="ssep"></div><div class="stp active"><div class="snum">3</div>Salon</div><div class="ssep"></div><div class="stp"><div class="snum">4</div>Connexions</div><div class="ssep"></div><div class="stp"><div class="snum">5</div>Activation</div></div><span style="font-size:12px;color:var(--text4);cursor:pointer;text-decoration:underline" onclick="goto(5)">Passer →</span></nav>
+  <div class="pbar"><div class="pfill" style="width:55%"></div></div>
+  <div class="cont" style="align-items:flex-start;padding-top:28px">
+    <div class="crd ca" style="max-width:620px;margin:0 auto">
+      <div class="chead"><div class="cslbl">Étape 3 sur 5</div><div class="ctitle">Configurez votre <em>activité</em></div><div class="csub">Ces infos permettent à Léa de répondre avec précision</div></div>
+      <div class="cbody" style="padding-bottom:16px">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text4);margin-bottom:10px">Informations</div>
+        <div class="fld"><label>Nom de votre activité</label><input id="ian" value="Coupe & Style Paris"></div>
+        <div class="fr2"><div class="fld"><label>Adresse</label><input value="12 rue de Rivoli"></div><div class="fld"><label>Ville</label><input value="Paris 1er"></div></div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text4);margin-bottom:10px">Praticiens</div>
+        <div class="pratlist" id="prl">
+          <div class="pratrow"><div class="prava" style="background:var(--violet)">M</div><div class="pravnm">Marie</div><div class="pravd">Lun – Sam</div><button class="pravrm" onclick="this.parentElement.remove()">✕</button></div>
+          <div class="pratrow"><div class="prava" style="background:var(--green)">L</div><div class="pravnm">Lucas</div><div class="pravd">Mar – Ven</div><button class="pravrm" onclick="this.parentElement.remove()">✕</button></div>
+          <div class="pratrow"><div class="prava" style="background:var(--red)">S</div><div class="pravnm">Sofia</div><div class="pravd">Mer – Sam</div><button class="pravrm" onclick="this.parentElement.remove()">✕</button></div>
+        </div>
+        <button class="badd" style="margin-bottom:16px" onclick="addPr()">+ Ajouter un praticien</button>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text4);margin-bottom:10px">Prestations</div>
+        <div class="iz" onclick="this.innerHTML='<div style=font-size:22px>✓</div><div style=font-size:13px;font-weight:600;color:var(--green);margin-top:6px>Import simulé — 8 prestations chargées</div>'"><div style="font-size:22px;margin-bottom:6px">📊</div><div style="font-size:12px;font-weight:600;color:var(--text3)">Importer depuis Excel</div><div style="font-size:10px;color:var(--text4);margin-top:2px">.xlsx ou .csv · colonnes : Nom, Prix, Durée</div></div>
+        <div class="divid">ou saisir manuellement</div>
+        <div class="prestlist" id="psl">
+          <div class="prestrow"><div class="prestnm">Coupe femme</div><div class="ptag ptgv">40 €</div><div class="ptag ptgg">45 min</div><button class="pravrm" onclick="this.parentElement.remove()">✕</button></div>
+          <div class="prestrow"><div class="prestnm">Balayage</div><div class="ptag ptgv">80 €</div><div class="ptag ptgg">120 min</div><button class="pravrm" onclick="this.parentElement.remove()">✕</button></div>
+          <div class="prestrow"><div class="prestnm">Brushing</div><div class="ptag ptgv">30 €</div><div class="ptag ptgg">30 min</div><button class="pravrm" onclick="this.parentElement.remove()">✕</button></div>
+        </div>
+        <button class="badd" style="margin-bottom:16px" onclick="addPst()">+ Ajouter une prestation</button>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text4);margin-bottom:10px">Horaires</div>
+        <div class="hgrid">
+          <div class="hrow"><div class="hday">Lun – Ven</div><div class="hslots"><div class="tog on" onclick="this.classList.toggle('on')"></div><input class="hinput" value="09:00"><span class="hsep">→</span><input class="hinput" value="13:00"><span class="hsep">·</span><input class="hinput" value="14:00"><span class="hsep">→</span><input class="hinput" value="19:00"></div></div>
+          <div class="hrow"><div class="hday">Samedi</div><div class="hslots"><div class="tog on" onclick="this.classList.toggle('on')"></div><input class="hinput" value="09:00"><span class="hsep">→</span><input class="hinput" value="18:00"></div></div>
+          <div class="hrow"><div class="hday">Dimanche</div><div class="hslots"><div class="tog" onclick="this.classList.toggle('on')"></div><span style="font-size:11px;color:var(--text4);margin-left:7px">Fermé</span></div></div>
+        </div>
+      </div>
+      <div class="cfoot"><button class="btn bg" onclick="goto(2)">← Retour</button><button class="btn bv" onclick="goto(4)">Continuer →</button></div>
+    </div>
+  </div>
+</div>
+<div class="screen" id="s4">
+  <nav class="tnav"><div class="logo"><div class="mdot"><div class="d1"></div><div class="d2"></div><div class="d3"></div></div>Rez<em>IA</em></div><div class="steps"><div class="stp done"><div class="snum">✓</div>Compte</div><div class="ssep"></div><div class="stp done"><div class="snum">✓</div>Plan</div><div class="ssep"></div><div class="stp done"><div class="snum">✓</div>Salon</div><div class="ssep"></div><div class="stp active"><div class="snum">4</div>Connexions</div><div class="ssep"></div><div class="stp"><div class="snum">5</div>Activation</div></div><span style="font-size:12px;color:var(--text4);cursor:pointer;text-decoration:underline" onclick="goto(5)">Passer →</span></nav>
+  <div class="pbar"><div class="pfill" style="width:78%"></div></div>
+  <div class="cont"><div class="crd ca">
+    <div class="chead"><div class="cslbl">Étape 4 sur 5</div><div class="ctitle">Connectez vos <em>canaux</em></div><div class="csub">Léa répondra automatiquement sur chaque canal connecté</div></div>
+    <div class="cbody">
+      <div class="cclist">
+        <div class="ccrd conn"><div class="ccic">📅</div><div class="ccinf"><div class="ccnm">Google Calendar</div><div class="ccds">Lecture et écriture des rendez-vous</div></div><button class="cca cadone">✓ Connecté</button></div>
+        <div class="ccrd" id="cwa" onclick="connSvc('cwa',this)"><div class="ccic">📱</div><div class="ccinf"><div class="ccnm">WhatsApp Business</div><div class="ccds">Canal principal · réponse automatique 24h/24</div></div><button class="cca cacon">Connecter</button></div>
+        <div class="ccrd" id="cig" onclick="connSvc('cig',this)"><div class="ccic">📸</div><div class="ccinf"><div class="ccnm">Instagram DM</div><div class="ccds">Réponse aux messages directs Instagram</div></div><button class="cca cacon">Connecter</button></div>
+        <div class="ccrd" id="csm" onclick="connSvc('csm',this)"><div class="ccic">💬</div><div class="ccinf"><div class="ccnm">SMS</div><div class="ccds">Via Brevo · numéro dédié inclus</div></div><button class="cca cacon">Connecter</button></div>
+      </div>
+      <div style="margin-top:12px;padding:11px 14px;background:var(--violet-bg);border:1px solid var(--violet-bd);border-radius:var(--r16);font-size:12px;color:var(--text2);line-height:1.5">💡 Au moins 1 canal requis. Ajoutez-en d'autres depuis votre tableau de bord.</div>
+    </div>
+    <div class="cfoot"><button class="btn bg" onclick="goto(3)">← Retour</button><button class="btn bv" onclick="goto(5)">Continuer →</button></div>
+  </div></div>
+</div>
+<div class="screen" id="s5">
+  <nav class="tnav"><div class="logo"><div class="mdot"><div class="d1"></div><div class="d2"></div><div class="d3"></div></div>Rez<em>IA</em></div><div class="steps"><div class="stp done"><div class="snum">✓</div>Compte</div><div class="ssep"></div><div class="stp done"><div class="snum">✓</div>Plan</div><div class="ssep"></div><div class="stp done"><div class="snum">✓</div>Salon</div><div class="ssep"></div><div class="stp done"><div class="snum">✓</div>Connexions</div><div class="ssep"></div><div class="stp active"><div class="snum">5</div>Activation</div></div><span style="font-size:12px;color:var(--text4);cursor:pointer;text-decoration:underline" onclick="goto(1)">← Recommencer</span></nav>
+  <div class="pbar"><div class="pfill" style="width:100%"></div></div>
+  <div class="cont"><div class="crd ca">
+    <div class="chead"><div class="cslbl">Étape 5 sur 5 · Récapitulatif</div><div class="ctitle">Tout est <em>prêt</em> ✓</div><div class="csub">Vérifiez avant d'activer votre agent</div></div>
+    <div class="cbody">
+      <div class="rcgrid">
+        <div class="rcitem"><div class="rclbl">Activité</div><div class="rcval" id="rcnm">Coupe & Style Paris</div></div>
+        <div class="rcitem"><div class="rclbl">Plan</div><div class="rcval v" id="rcpl">Pro · 79€/mois</div></div>
+        <div class="rcitem"><div class="rclbl">Praticiens</div><div class="rcval">Marie · Lucas · Sofia</div></div>
+        <div class="rcitem"><div class="rclbl">Prestations</div><div class="rcval">3 prestations</div></div>
+        <div class="rcitem"><div class="rclbl">Canaux</div><div class="rcval">Google Calendar · WhatsApp</div></div>
+        <div class="rcitem"><div class="rclbl">Essai gratuit</div><div class="rcval v">30 jours · 0€</div></div>
+      </div>
+      <div class="actbox"><div class="actico">✦</div><div class="acttitle">Activez Léa maintenant</div><div class="actsub">Votre agent IA prend les rendez-vous 24h/24 dès que vous cliquez.<br>Votre agenda tourne. Même quand vous travaillez.</div></div>
+    </div>
+    <div class="cfoot" style="flex-direction:column;gap:9px;align-items:stretch">
+      <button class="btn btn-act" id="actBtn" onclick="actLea()"><span class="live-dot"></span> &nbsp;Activer Léa — c'est parti !</button>
+      <div style="text-align:center;font-size:11px;color:var(--text4)">Résiliable en 1 clic · Aucun engagement · Support 7j/7</div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ══════ DASHBOARD ══════ -->
+<div class="screen" id="scDash">
+  <aside class="dsb">
+    <div class="dslw">
+      <div class="logo" style="font-size:17px"><div class="mdot"><div class="d1"></div><div class="d2"></div><div class="d3"></div></div>Rez<em>IA</em></div>
+      <div class="dspt" id="dpt">PLAN PRO</div>
+    </div>
+    <div class="dsu"><div class="dsav" id="dav">M</div><div><div class="dsun" id="dun">Marie D.</div><div class="dsum" id="dum">Coiffeur · Paris</div></div></div>
+    <nav class="dsnav">
+      <div class="dss">Principal</div>
+      <div class="dni on" onclick="sv('vH',this)"><span class="ni">🏠</span>Accueil</div>
+      <div class="dni" onclick="sv('vA',this)"><span class="ni">📅</span>Agenda</div>
+      <div class="dni" onclick="sv('vM',this)"><span class="ni">💬</span>Messages<span class="dnb">3</span></div>
+      <div class="dni" onclick="sv('vS',this)"><span class="ni">📊</span>Statistiques</div>
+      <div class="dss">Configuration</div>
+      <div class="dni" onclick="sv('vP',this)"><span class="ni">📋</span>Prestations</div>
+      <div class="dni" onclick="sv('vC',this)"><span class="ni">🔗</span>Canaux</div>
+      <div class="dni" onclick="showScreen('scLanding')"><span class="ni">🏷️</span>Mon abonnement</div>
+    </nav>
+    <div class="dsft"><div class="dll"><span class="live-dot"></span><div><div class="dlbl">Léa est active</div><div class="dlbl2">Répond à vos messages</div></div></div></div>
+  </aside>
+  <main class="dsm">
+    <div class="dsview show" id="vH">
+      <div class="dtb"><div><div class="dgreet">Bonjour, <em id="dfn">Marie</em> 👋</div><div class="ddate" id="ddt">—</div></div><div class="dtbr"><div class="dnotif"><span>🔔</span><div class="dnb2">3</div></div><button class="btn bv" style="font-size:12px;padding:9px 18px">＋ Nouveau RDV</button></div></div>
+      <div class="krow">
+        <div class="kpi"><div class="klbl">RDV aujourd'hui<span>📅</span></div><div class="kval">8</div><div class="kdelta kup">↑ +2 vs hier</div></div>
+        <div class="kpi"><div class="klbl">CA semaine<span>💶</span></div><div class="kval" style="font-size:22px">1 240€</div><div class="kdelta kup">↑ +18%</div></div>
+        <div class="kpi"><div class="klbl">Récupérés Léa<span>🤖</span></div><div class="kval">6</div><div class="kdelta kup">+340€ ce mois</div></div>
+        <div class="kpi"><div class="klbl">No-shows<span>🪑</span></div><div class="kval">1</div><div class="kdelta kup">↓ −4 vs M−1</div></div>
+      </div>
+      <div class="dgrid">
+        <div class="dc"><div class="dch"><div class="dct"><span>📅</span>Agenda du jour</div><span class="dca" onclick="sv('vA',null)">Voir tout →</span></div><div class="adaysw" id="adw"></div><div class="rdvlist" id="rl"></div></div>
+        <div class="dc"><div class="dch"><div class="dct"><span>🤖</span>Activité de Léa</div><span class="dca">Tout voir</span></div><div class="lfeed" id="lf"></div></div>
+      </div>
+      <div class="srow">
+        <div class="sc"><div class="sct"><span>📊</span>RDV cette semaine</div><div class="bw" id="cb"></div><div style="display:flex;gap:4px;margin-top:4px" id="cl"></div></div>
+        <div class="sc"><div class="sct"><span>📱</span>Canaux</div>
+          <div class="pier">
+            <svg width="60" height="60" viewBox="0 0 32 32" style="transform:rotate(-90deg);flex-shrink:0">
+              <circle r="14" cx="16" cy="16" fill="transparent" stroke="#e8eaf6" stroke-width="4"/>
+              <circle r="14" cx="16" cy="16" fill="transparent" stroke="#3d5a80" stroke-width="4" stroke-dasharray="52 36"/>
+              <circle r="14" cx="16" cy="16" fill="transparent" stroke="#00ca72" stroke-width="4" stroke-dasharray="26 62" stroke-dashoffset="-52"/>
+              <circle r="14" cx="16" cy="16" fill="transparent" stroke="#f63f3f" stroke-width="4" stroke-dasharray="10 78" stroke-dashoffset="-78"/>
+            </svg>
+            <div class="pleg">
+              <div class="pli"><div class="pld" style="background:var(--violet)"></div>WhatsApp<span class="plp">59%</span></div>
+              <div class="pli"><div class="pld" style="background:var(--green)"></div>Instagram<span class="plp">29%</span></div>
+              <div class="pli"><div class="pld" style="background:var(--red)"></div>Web widget<span class="plp">12%</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sc"><div class="sct"><span>🪑</span>Taux de présence</div>
+          <div class="nsr">
+            <div class="nsrow"><span class="nsl">Confirmés</span><div class="nst"><div class="nsf" style="width:0;background:var(--green)" data-w="88"></div></div><span class="nsp">88%</span></div>
+            <div class="nsrow"><span class="nsl">No-shows</span><div class="nst"><div class="nsf" style="width:0;background:var(--red)" data-w="8"></div></div><span class="nsp">8%</span></div>
+            <div class="nsrow"><span class="nsl">Annulés</span><div class="nst"><div class="nsf" style="width:0;background:var(--yellow)" data-w="4"></div></div><span class="nsp">4%</span></div>
+          </div>
+          <div style="margin-top:10px;font-size:11px;color:var(--green);font-weight:600">−57% de no-shows grâce aux rappels Léa ✓</div>
+        </div>
+      </div>
+    </div>
+    <div class="dsview" id="vA"><div class="dtb"><div><div class="dgreet">Votre <em>agenda</em></div></div><button class="btn bv" style="font-size:12px;padding:9px 18px">＋ Nouveau RDV</button></div><div class="dc"><div class="dch"><div class="dct"><span>📅</span>Semaine complète</div></div><div class="adaysw" id="adw2"></div><div class="rdvlist" id="rl2" style="max-height:480px"></div></div></div>
+    <div class="dsview" id="vM"><div class="dtb"><div><div class="dgreet">Mes <em>messages</em></div><div class="ddate">Gérés par Léa</div></div></div><div class="dc"><div class="dch"><div class="dct"><span>💬</span>Conversations récentes</div></div><div style="padding:10px;display:flex;flex-direction:column;gap:7px" id="ml"></div></div></div>
+    <div class="dsview" id="vS"><div class="dtb"><div><div class="dgreet">Mes <em>statistiques</em></div></div></div><div class="krow" style="margin-bottom:16px"><div class="kpi"><div class="klbl">CA ce mois<span>💶</span></div><div class="kval" style="font-size:20px">4 820€</div><div class="kdelta kup">↑ +22%</div></div><div class="kpi"><div class="klbl">RDV réalisés<span>✓</span></div><div class="kval">97</div><div class="kdelta kup">↑ +12</div></div><div class="kpi"><div class="klbl">Récupérés Léa<span>🤖</span></div><div class="kval">23</div><div class="kdelta kup">+1 150€</div></div><div class="kpi"><div class="klbl">Satisfaction<span>⭐</span></div><div class="kval">4.9</div><div class="kdelta kup">↑ +0.2</div></div></div><div class="dc"><div class="dch"><div class="dct">Évolution CA mensuel</div></div><div style="padding:18px"><div style="display:flex;align-items:flex-end;gap:7px;height:96px" id="cac"></div></div></div></div>
+    <div class="dsview" id="vP"><div class="dtb"><div><div class="dgreet">Mes <em>prestations</em></div></div><button class="btn bv" style="font-size:12px;padding:9px 18px">＋ Ajouter</button></div><div class="dc"><div class="dch"><div class="dct"><span>📋</span>Catalogue actif</div></div><div style="padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="padding:12px;border:1.5px solid var(--border);border-radius:var(--r16);display:flex;align-items:center;gap:9px;background:var(--bg)"><div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">Coupe femme</div><div style="font-size:11px;color:var(--text4)">45 min</div></div><span class="ptag ptgv">40€</span></div><div style="padding:12px;border:1.5px solid var(--border);border-radius:var(--r16);display:flex;align-items:center;gap:9px;background:var(--bg)"><div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">Balayage</div><div style="font-size:11px;color:var(--text4)">120 min</div></div><span class="ptag ptgv">80€</span></div><div style="padding:12px;border:1.5px solid var(--border);border-radius:var(--r16);display:flex;align-items:center;gap:9px;background:var(--bg)"><div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">Brushing</div><div style="font-size:11px;color:var(--text4)">30 min</div></div><span class="ptag ptgv">30€</span></div><div style="padding:12px;border:1.5px solid var(--border);border-radius:var(--r16);display:flex;align-items:center;gap:9px;background:var(--bg)"><div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">Coupe homme</div><div style="font-size:11px;color:var(--text4)">25 min</div></div><span class="ptag ptgv">25€</span></div></div></div></div>
+    <div class="dsview" id="vC"><div class="dtb"><div><div class="dgreet">Mes <em>canaux</em></div></div></div><div class="dc"><div class="dch"><div class="dct">Statut des connexions</div></div><div style="padding:12px;display:flex;flex-direction:column;gap:9px"><div style="display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--green-bd);border-radius:var(--r16);background:var(--green-bg)"><div style="font-size:18px">📅</div><div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">Google Calendar</div><div style="font-size:11px;color:var(--text4)">Synchro temps réel</div></div><span class="ptag ptgg">✓ Actif</span></div><div style="display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--green-bd);border-radius:var(--r16);background:var(--green-bg)"><div style="font-size:18px">📱</div><div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">WhatsApp Business</div><div style="font-size:11px;color:var(--text4)">23 RDV ce mois</div></div><span class="ptag ptgg">✓ Actif</span></div><div style="display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--border);border-radius:var(--r16);background:var(--bg)"><div style="font-size:18px">📸</div><div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">Instagram DM</div><div style="font-size:11px;color:var(--text4)">Non connecté</div></div><button class="cca cacon" style="font-size:11px;padding:5px 12px" onclick="this.textContent='✓ Connecté';this.className='cca cadone';this.parentElement.style.background='var(--green-bg)';this.parentElement.style.borderColor='var(--green-bd)'">Connecter</button></div></div></div></div>
+  </main>
+</div>
+
+<script>
+'use strict';
+let splN='Pro',splP=49,pm='m',curOb=1;
+const pM=[49,79,99],pA=[39,63,79];
+function showScreen(id){const cur=document.querySelector('.screen.active'),nxt=document.getElementById(id);if(!nxt||cur===nxt)return;if(id==='scDash'){cur.classList.add('out');setTimeout(()=>{cur.classList.remove('active','in','out');nxt.style.display='grid';nxt.classList.add('active','in');setTimeout(()=>nxt.classList.remove('in'),320);initDash();},200);return;}cur.classList.add('out');setTimeout(()=>{cur.classList.remove('active','in','out');if(cur.id==='scDash')cur.style.display='none';nxt.classList.add('active','in');setTimeout(()=>nxt.classList.remove('in'),320);window.scrollTo(0,0);},200);}
+function goto(n){if(n===6){lDash();return;}const f=document.getElementById('s'+curOb),t=document.getElementById('s'+n);if(!f||!t)return;f.classList.add('out');setTimeout(()=>{f.classList.remove('active','in','out');curOb=n;const c=t.querySelector('.ca');if(c){c.style.animation='none';c.offsetHeight;c.style.animation='';}t.classList.add('active','in');setTimeout(()=>t.classList.remove('in'),320);window.scrollTo(0,0);if(n===5)updRec();},200);}
+function goOb(){sFlow('Pro',79);}
+function setP(m){pm=m;document.getElementById('ptm').classList.toggle('on',m==='m');document.getElementById('pta').classList.toggle('on',m==='a');document.getElementById('pts').style.opacity=m==='a'?'1':'0';const p=m==='m'?pM:pA;[1,2,3].forEach(i=>{document.getElementById('lp'+i).textContent=p[i-1];document.getElementById('la'+i).textContent=m==='a'?'Soit '+p[i-1]+'€/mois · éco. '+(pM[i-1]-p[i-1])+'€':'';});}
+function sFlow(pl,pr){splN=pl;splP=pm==='a'?pA[['Essentiel','Pro','Ultime'].indexOf(pl)]:pr;document.querySelectorAll('.oplan').forEach(p=>p.classList.remove('sel'));const el=document.getElementById('op'+((['Essentiel','Pro','Ultime'].indexOf(pl))+1));if(el)el.classList.add('sel');curOb=1;['s1','s2','s3','s4','s5'].forEach(id=>{const s=document.getElementById(id);if(s)s.classList.remove('active','in','out');});showScreen('s1');}
+function startFlow(pl,pr){sFlow(pl,pr);}
+function selP(el,n,p){document.querySelectorAll('.oplan').forEach(o=>o.classList.remove('sel'));el.classList.add('sel');splN=n;splP=p;}
+function connSvc(id,card){const btn=card.querySelector('.cca');btn.textContent='…';btn.style.opacity='.6';card.onclick=null;setTimeout(()=>{card.classList.add('conn');btn.textContent='✓ Connecté';btn.className='cca cadone';btn.style.opacity='1';card.style.cursor='default';},900);}
+function updRec(){const nm=document.getElementById('ian')?.value||'Coupe & Style Paris';document.getElementById('rcnm').textContent=nm;document.getElementById('rcpl').textContent=splN+' · '+splP+'€/mois';}
+function addPr(){const nms=['Chloé','Thomas','Amina','Rémi'],cs=['var(--violet)','var(--green)','var(--red)','var(--yellow)'];const l=document.getElementById('prl');const i=l.children.length%4;const d=document.createElement('div');d.className='pratrow';d.innerHTML=`<div class="prava" style="background:${cs[i]}">${nms[i][0]}</div><div class="pravnm">${nms[i]}</div><div class="pravd">Lun – Ven</div><button class="pravrm" onclick="this.parentElement.remove()">✕</button>`;l.appendChild(d);}
+function addPst(){const n=prompt('Prestation :');if(!n)return;const p=prompt('Prix €:')||'0';const d=prompt('Durée :')||'—';const l=document.getElementById('psl');const r=document.createElement('div');r.className='prestrow';r.innerHTML=`<div class="prestnm">${n}</div><div class="ptag ptgv">${p}€</div><div class="ptag ptgg">${d}</div><button class="pravrm" onclick="this.parentElement.remove()">✕</button>`;l.appendChild(r);}
+function actLea(){const b=document.getElementById('actBtn');b.innerHTML='<span style="display:inline-block;animation:spin .6s linear infinite">↻</span> Activation…';b.disabled=true;setTimeout(()=>lDash(),1800);}
+function lDash(){const p=document.getElementById('ip')?.value||'Marie';const n=document.getElementById('in2')?.value||'D.';const a=document.getElementById('ian')?.value||'Coiffeur';document.getElementById('dfn').textContent=p;document.getElementById('dav').textContent=p[0].toUpperCase();document.getElementById('dun').textContent=p+' '+n;document.getElementById('dum').textContent=a;document.getElementById('dpt').textContent='PLAN '+splN.toUpperCase();const cur=document.getElementById('s'+curOb);if(cur)cur.classList.add('out');setTimeout(()=>{if(cur)cur.classList.remove('active','in','out');showScreen('scDash');},200);}
+function sv(id,el){document.querySelectorAll('.dsview').forEach(v=>v.classList.remove('show'));document.getElementById(id)?.classList.add('show');if(el){document.querySelectorAll('.dni').forEach(i=>i.classList.remove('on'));el.classList.add('on');}}
+const rdvs=[{h:'09:00',nm:'Sophie Laurent',pr:'Coupe + Brushing',st:'ok',cn:'📱',dr:'1h'},{h:'10:15',nm:'Emma Rousseau',pr:'Balayage complet',st:'ok',cn:'📸',dr:'2h'},{h:'11:30',nm:'Chloé Martin',pr:'Coloration',st:'nw',cn:'📱',dr:'1h30'},{h:'13:30',nm:'Alice Bernaud',pr:'Coupe femme',st:'wt',cn:'📸',dr:'45min'},{h:'14:45',nm:'Inès Moreau',pr:'Botox capillaire',st:'ok',cn:'📱',dr:'1h'},{h:'16:00',nm:'Julia Petit',pr:'Brushing seul',st:'ok',cn:'📸',dr:'40min'},{h:'17:15',nm:'Manon Leroy',pr:'Coupe + Soin',st:'ok',cn:'📱',dr:'1h15'},{h:'18:30',nm:'Camille Dubois',pr:'Mise en beauté',st:'nw',cn:'📸',dr:'45min'}];
+const lfd=[{ic:'📸',ac:'RDV confirmé',dt:'Manon Leroy — Ven 17h15',tm:'2min',nw:true},{ic:'📱',ac:'Rappel envoyé',dt:'Emma Rousseau — J−1 balayage',tm:'8min',nw:false},{ic:'📸',ac:'Question répondue',dt:'"Balayages ?" — oui, tarifs envoyés',tm:'22min',nw:true},{ic:'📱',ac:'RDV confirmé',dt:'Alice Bernaud — Jeu 13h30',tm:'45min',nw:false},{ic:'📸',ac:'Créneau proposé',dt:'Nouveau contact → 3 créneaux',tm:'1h',nw:true},{ic:'📱',ac:'No-show évité',dt:'Chloé Martin — confirmé J−1',tm:'2h',nw:false}];
+function bRdv(id,full){const el=document.getElementById(id);if(!el)return;el.innerHTML='';if(!full){el.innerHTML='<div style="padding:24px;text-align:center;font-size:12px;color:var(--text4);font-style:italic">Aucun RDV ce jour</div>';return;}const sl={ok:'Confirmé',wt:'En attente',nw:'Nouveau'};rdvs.forEach(r=>{const d=document.createElement('div');d.className='rdvi';d.innerHTML=`<div class="rdvt">${r.h}</div><div class="rdvsp"></div><div class="rdvin"><div class="rdvcl">${r.nm}</div><div class="rdvpr">${r.pr} · ${r.dr}</div></div><span class="rdvbg st${r.st}">${sl[r.st]}</span><span class="rdvca">${r.cn}</span>`;el.appendChild(d);});}
+function bLf(){const el=document.getElementById('lf');if(!el)return;el.innerHTML='';lfd.forEach(l=>{const d=document.createElement('div');d.className='lfi'+(l.nw?' new':'');d.innerHTML=`<span class="lfic">${l.ic}</span><div><div class="lfact">${l.ac}</div><div class="lfd">${l.dt}</div></div><span class="lft2">${l.tm}</span>`;el.appendChild(d);});}
+function bDays(id,rid){const el=document.getElementById(id);if(!el)return;const sh=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];const now=new Date();const td=now.getDay();for(let i=0;i<7;i++){const d2=new Date(now);d2.setDate(now.getDate()-td+i);const div=document.createElement('div');div.className='aday'+(i===td?' on':'');div.textContent=sh[i]+' '+d2.getDate();div.onclick=()=>{document.querySelectorAll('#'+id+' .aday').forEach(a=>a.classList.remove('on'));div.classList.add('on');bRdv(rid,i===td);};el.appendChild(div);}bRdv(rid,true);}
+function bCharts(){const el=document.getElementById('cb'),ll=document.getElementById('cl');if(!el)return;el.innerHTML='';if(ll)ll.innerHTML='';const dv=[5,7,4,8,6,9,3],lb=['L','M','M','J','V','S','D'];const ti=(new Date().getDay()||7)-1;const mx=Math.max(...dv);dv.forEach((v,i)=>{const w=document.createElement('div');w.className='bww';const b=document.createElement('div');b.className='bwb';b.style.cssText=`height:0;background:${i===ti?'var(--violet)':'var(--border2)'};transition:height .8s ${i*.08}s cubic-bezier(.34,1.1,.64,1)`;b.dataset.h=Math.round(v/mx*50);w.appendChild(b);el.appendChild(w);if(ll){const l=document.createElement('div');l.className='bwl';l.style.flex='1';l.style.textAlign='center';l.textContent=lb[i];ll.appendChild(l);}});const ca=document.getElementById('cac');if(ca){ca.innerHTML='';const cv=[2800,3200,2600,3800,4100,3600,4400,4820];const cm=Math.max(...cv);['S','O','N','D','J','F','M','A'].forEach((m,i)=>{const w=document.createElement('div');w.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;gap:3px';const b=document.createElement('div');b.style.cssText=`width:100%;border-radius:6px 6px 0 0;height:0;background:${i===7?'var(--violet)':'var(--border2)'};transition:height 1s ${i*.06}s cubic-bezier(.34,1.1,.64,1)`;b.dataset.h=Math.round(cv[i]/cm*88);const l=document.createElement('div');l.style.cssText='font-size:8px;color:var(--text4);font-family:DM Mono,monospace';l.textContent=m;w.appendChild(b);w.appendChild(l);ca.appendChild(w);});setTimeout(()=>ca.querySelectorAll('[data-h]').forEach(b=>b.style.height=b.dataset.h+'px'),150);}setTimeout(()=>{el.querySelectorAll('[data-h]').forEach(b=>b.style.height=b.dataset.h+'px');document.querySelectorAll('.nsf[data-w]').forEach(b=>b.style.width=b.dataset.w+'%');},200);}
+function bMsg(){const el=document.getElementById('ml');if(!el)return;const ms=[{ic:'📸',nm:'@beaute_sophie_l',msg:'Bonjour, avez-vous de la place mercredi pour un balayage ?',tm:'14h02',u:true},{ic:'📱',nm:'Emma Rousseau',msg:'Parfait pour jeudi ! Je confirme ✓',tm:'13h45',u:false},{ic:'📸',nm:'@manon_hair_paris',msg:'🤖 Léa — RDV vendredi 17h15 confirmé',tm:'11h30',u:true,l:true},{ic:'📱',nm:'Chloé Martin',msg:'Merci du rappel, je serai là demain !',tm:'10h00',u:false}];ms.forEach(m=>{const d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:var(--r16);background:var(--bg);border:1.5px solid var(--border);cursor:pointer;transition:all .18s';d.onmouseover=()=>d.style.background='var(--white)';d.onmouseout=()=>d.style.background='var(--bg)';d.innerHTML=`<div style="width:32px;height:32px;border-radius:var(--r12);background:${m.l?'var(--violet-bg)':'var(--bg2)'};display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;border:1px solid var(--border)">${m.ic}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;margin-bottom:1px"><span style="font-size:12px;font-weight:${m.u?700:500};color:var(--text)">${m.nm}</span><span style="font-size:10px;color:var(--text4);font-family:DM Mono,monospace">${m.tm}</span></div><div style="font-size:11px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.msg}</div></div>${m.u?'<div style="width:7px;height:7px;border-radius:50%;background:var(--violet);flex-shrink:0"></div>':''}`;el.appendChild(d);});}
+function initDash(){const now=new Date();const days=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];const months=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];const d=document.getElementById('ddt');if(d)d.textContent=days[now.getDay()]+' '+now.getDate()+' '+months[now.getMonth()]+' '+now.getFullYear();bDays('adw','rl');bDays('adw2','rl2');bLf();bCharts();bMsg();}
+</script>
+</body>
+</html>
